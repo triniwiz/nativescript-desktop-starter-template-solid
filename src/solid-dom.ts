@@ -6,5 +6,18 @@ import { aliasTagName } from 'dominative';
 // `EventTarget`. Solid doesn't need them: the renderer is given DOMiNATIVE's
 // `document`.
 
+// Solid 2 schedules every update with queueMicrotask.
+if (typeof globalThis.queueMicrotask !== 'function') {
+  globalThis.queueMicrotask = (callback) => {
+    Promise.resolve()
+      .then(callback)
+      .catch((error) =>
+        setTimeout(() => {
+          throw error;
+        }),
+      );
+  };
+}
+
 // Lets JSX use lowercase tags for every DOMiNATIVE element (`<page>`, `<frame>`).
 aliasTagName((tag) => tag.toLowerCase());

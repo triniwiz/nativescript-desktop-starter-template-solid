@@ -20,9 +20,9 @@ export function navigate(Screen: Component) {
   page.actionBarHidden = true;
   const dispose = render(
     () => (
-      <PageContext.Provider value={page}>
+      <PageContext value={page}>
         <Screen />
-      </PageContext.Provider>
+      </PageContext>
     ),
     page,
   );

@@ -1,6 +1,6 @@
 # NativeScript Desktop Starter (Solid)
 
-A SolidJS starter that runs on Windows, Linux, iOS and Android. Layout uses
+A SolidJS 2 starter that runs on Windows, Linux, iOS and Android. Layout uses
 [MasonKit](https://github.com/triniwiz/nativescript-mason) (Flexbox, CSS Grid
 and HTML-style elements), and styling uses Tailwind CSS v4. Solid renders
 through [`@nativescript-community/solid-js`](https://github.com/nativescript-community/solid-js)
@@ -61,13 +61,14 @@ declares support for Linux, so a plain `npm install` stops with `EBADPLATFORM`.
 
 | Path | What it's for |
 | --- | --- |
-| `src/app.tsx` | App entry. Sets up the DOM, then starts Solid with the home screen. |
+| `src/app.tsx` | App entry. Sets up the DOM, then renders the home screen into DOMiNATIVE's `document.body` from `Application.run`. |
 | `src/dom.ts` | Loads Solid's DOM, turns on `View.preflight` and registers MasonKit's elements. |
 | `src/navigation.tsx` | `navigate(Screen)` and `goBack()`. Each screen is its own Solid root on a NativeScript `Page`. |
 | `src/app.css` | Tailwind, plus the `dark:`, `ios:`, `android:`, `windows:`, `linux:`, `phone:` and `tablet:` variants. |
 | `src/components/Home.tsx` | The home screen. |
 | `src/components/Playground.tsx` | Flexbox and Grid examples. |
-| `types/jsx.d.ts` | JSX typings for what NativeScript adds to Solid's DOM ones: `on:tap`, `on:loaded` and other NativeScript events, and `<scroll>`. |
+| `types/jsx.d.ts` | JSX typings for what NativeScript adds to Solid's DOM ones (`@solidjs/web`): `on:tap`, `on:loaded` and other NativeScript events, and `<scroll>`. |
+| `vite.config.mts` | `solidConfig` from `@nativescript/vite/solid`, which compiles JSX with `@solidjs/vite-plugin` for the `@nativescript-community/solid-js` renderer. |
 | `postcss-masonkit.mjs` | Keeps the Tailwind layout utilities (`flex`, `grid`, `gap-*`, `max-w-*`, `absolute`, ...) that NativeScript's Tailwind plugin would otherwise remove. |
 | `solid-workarounds.mjs`, `src/solid-dom.ts` | Keep the Solid renderer from replacing the runtime's globals (see [Temporary workarounds](#temporary-workarounds)). |
 
@@ -79,7 +80,10 @@ declares support for Linux, so a plain `npm install` stops with `EBADPLATFORM`.
   `on:tap={…}`, `on:loaded={…}`. `onClick` and other `on<Event>` props don't
   work. Event names are case sensitive, events don't bubble, and there is no
   delegation. `types/jsx.d.ts` lists the events JSX knows about; add others
-  to `CustomEvents` there.
+  to `ElementAttributes` there.
+- **Solid 2:** a context is its own provider (`<PageContext value={page}>`),
+  `onMount` is now `onSettled`, and `<Index>` is `<For keyed={false}>`. See
+  Solid's [migration guide](https://github.com/solidjs/solid/blob/main/documentation/solid-2.0/MIGRATION.md).
 - **Text:** `{a} · {b}` makes three text nodes. Pass one string instead,
   `` {`${a} · ${b}`} ``, as the footer on the home screen does.
 - **Navigation:** `navigate(Screen)` pushes a page and `goBack()` pops it.
@@ -108,14 +112,11 @@ declares support for Linux, so a plain `npm install` stops with `EBADPLATFORM`.
 
 ## Known issues
 
-- HMR remounts the whole app: `src/app.tsx` boots through `startSolidApp`,
-  which re-renders the home screen after a `.tsx` save, so signals start
-  over. A screen opened with `navigate()` keeps showing the old code until
-  you go back and open it again. CSS changes apply in place.
-- With HMR, `@nativescript/vite` serves packages from its own dev bundle,
-  which doesn't go through `solid-workarounds.mjs`, and on Android DOMiNATIVE
-  and Solid load twice ("You appear to have multiple instances of Solid").
-  The app and the renderer still share one Solid, so this is only noise.
+- HMR has no component-level refresh. A `.tsx` save reaches `src/app.tsx`,
+  and `@nativescript/vite` soft-reboots it: every Solid root, including the
+  screens opened with `navigate()`, is disposed and the home screen renders
+  again, so signals start over. Go back and open a screen again to see its
+  new code. CSS changes apply in place.
 
 ## Troubleshooting
 
@@ -128,9 +129,9 @@ declares support for Linux, so a plain `npm install` stops with `EBADPLATFORM`.
 These can be removed once the fixes are released:
 
 - `@nativescript/core` and `@nativescript/vite` are installed through pkg.pr.new from
-  [NativeScript/NativeScript#11620](https://github.com/NativeScript/NativeScript/pull/11620),
-  which is the `feat/linux` branch. It builds on `feat/windows`, which includes
-  percentage sizes inside MasonKit layouts.
+  [NativeScript/NativeScript#11730](https://github.com/NativeScript/NativeScript/pull/11730),
+  which is the `feat/xbox` branch. It builds on `feat/linux` and `feat/windows`;
+  `feat/windows` includes percentage sizes inside MasonKit layouts.
 - `@nativescript/windows` is pinned to an exact beta, because a caret range
   would pick up newer betas before they're tested with this template.
 - `@nativescript/linux` is pinned to an exact alpha.

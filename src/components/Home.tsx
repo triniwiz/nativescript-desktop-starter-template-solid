@@ -150,7 +150,3 @@ export function Home() {
     </scroll>
   );
 }
-
-// startSolidApp (src/app.tsx) re-imports this module after an HMR update and
-// mounts its default export.
-export default Home;

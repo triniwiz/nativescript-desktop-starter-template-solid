@@ -8,12 +8,10 @@ export default defineConfig(({ mode }) =>
     plugins: [...nativescriptSolid()],
     optimizeDeps: {
       exclude: [
-        // Served as is, so nativescriptSolid() can patch its renderer.
+        // Served as is, so nativescriptSolid() can patch it.
         '@nativescript-community/solid-js',
-        // MasonKit must load as a single instance over the HMR server. If Vite
-        // pre-bundles a subpath (e.g. `/elements`), that copy is routed to the
-        // vendor bundle, where MasonKit is deliberately absent, and its exports
-        // come back undefined.
+        // MasonKit must load as a single instance in dev. A pre-bundled subpath
+        // (e.g. `/elements`) would get its own copy of the package.
         '@triniwiz/nativescript-masonkit',
         '@triniwiz/nativescript-masonkit/web',
         '@triniwiz/nativescript-masonkit/elements',
